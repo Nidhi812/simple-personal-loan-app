@@ -1,0 +1,222 @@
+<!-- Page wrapper -->
+<div class="page">
+  <!-- Success popup -->
+  <div *ngIf="showSuccess" class="popup-success">
+    <div class="popup-success__content">
+      <div class="popup-success__icon">✓</div>
+      <h3 class="popup-success__title">Success!</h3>
+      <p class="popup-success__message">Details submitted successfully!</p>
+    </div>
+  </div>
+
+  <!-- Blue header with back button, title, and integrated stepper -->
+  <header class="appbar" role="banner">
+    <div class="appbar-top">
+      <button class="back-btn" type="button" aria-label="Go back" (click)="onBackRequest()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <h1 class="appbar-title">Personal Loan</h1>
+    </div>
+ </header>
+<div class="header-with-stepper">
+    <!-- Stepper integrated inside header (blue background) -->
+    <nav class="stepper-wrapper" aria-label="Application progress">
+      <div class="stepper-container">
+        <!-- Background progress line -->
+        <div class="stepper-line"></div>
+        <!-- Active progress fill -->
+        <div class="stepper-fill" [style.width.%]="(currentIndex / (steps.length - 1)) * 100"></div>
+        
+        <!-- Step circles -->
+        <div class="stepper-steps">
+          <div *ngFor="let s of steps; let i = index"
+               class="step-circle"
+               [class.active]="i === currentIndex"
+               [class.completed]="i < currentIndex"
+               [class.locked]="s.locked"
+               [attr.aria-current]="i === currentIndex ? 'step' : null">
+            <span *ngIf="!s.locked || i <= currentIndex" class="circle-dot"></span>
+            <svg *ngIf="s.locked && i > currentIndex" class="lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M19 11H5c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2zm-7 0V7c0-1.1-.9-2-2-2s-2 .9-2 2v4h4z" fill="currentColor"/>
+            </svg>
+          </div>
+          <!-- <span class="step-label" [class.active]="i === currentIndex">{{ s.label }}</span> -->
+        </div>
+      </div>
+      
+      
+      <!-- Step labels -->
+      <div class="stepper-labels">
+        <span *ngFor="let s of steps; let i = index"
+              class="step-label"
+              [class.active]="i === currentIndex">{{ s.label }}</span>
+      </div>
+    </nav>
+    </div>
+ 
+
+  <!-- Full-width form content area -->
+  <main class="content-wrapper">
+    <section class="form-section" role="region" aria-labelledby="personalDetailsTitle">
+      <h2 id="personalDetailsTitle" class="section-title">Personal details</h2>
+      <p class="section-subtitle">Enter your personal details and start with your loan application.</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form-grid">
+      <!-- Full Name -->
+      <div class="form-field">
+        <label class="field-label" for="fullName">Full Name on PAN Card <span class="required">*</span></label>
+        <input id="fullName" 
+               type="text" 
+               class="field-input"
+               formControlName="fullName" 
+               placeholder="Enter full name" 
+               autocomplete="name" />
+        <div class="field-error" *ngIf="c('fullName').touched && c('fullName').invalid">
+          <span *ngIf="c('fullName').errors?.['required']">Full name is required.</span>
+          <span *ngIf="c('fullName').errors?.['pattern']">Enter a valid name (letters, spaces, dots).</span>
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <div class="form-field">
+        <div class="field-label">Select Gender <span class="required">*</span></div>
+        <div class="radio-group" role="radiogroup">
+          <label *ngFor="let g of genders" class="radio-option">
+            <input type="radio" [value]="g" formControlName="gender" name="gender" />
+            <span class="radio-label">{{ g }}</span>
+          </label>
+        </div>
+        <div class="field-error" *ngIf="c('gender').touched && c('gender').invalid">
+          Gender is required.
+        </div>
+      </div>
+
+      <!-- Date of Birth -->
+      <div class="form-field">
+        <label class="field-label" for="dob">Date of Birth (DD/MM/YYYY) on PAN <span class="required">*</span></label>
+        <input id="dob" 
+               type="text" 
+               class="field-input"
+               inputmode="numeric" 
+               placeholder="Enter date of birth" 
+               formControlName="dob" 
+               (input)="onDobInput($event)" />
+        <div class="field-error" *ngIf="c('dob').touched && c('dob').invalid">
+          <span *ngIf="c('dob').errors?.['required']">Date of birth is required.</span>
+          <span *ngIf="c('dob').errors?.['dobFormat']">Use DD/MM/YYYY format.</span>
+          <span *ngIf="c('dob').errors?.['dobInvalid']">Enter a valid calendar date.</span>
+          <span *ngIf="c('dob').errors?.['dobTooYoung']">Minimum age is {{MIN_AGE}} years.</span>
+          <span *ngIf="c('dob').errors?.['dobTooOld']">Maximum age is {{MAX_AGE}} years.</span>
+        </div>
+      </div>
+
+      <!-- PAN Card Number -->
+      <div class="form-field">
+        <label class="field-label" for="pan">
+          PAN Card Number <span class="required">*</span>
+          <span class="info-icon" title="10-character alphanumeric PAN">ⓘ</span>
+        </label>
+        <input id="pan" 
+               type="text" 
+               class="field-input"
+               maxlength="10" 
+               placeholder="Enter 10-character alphanumeric PAN" 
+               formControlName="pan" 
+               (input)="onPanInput($event)" 
+               autocapitalize="characters" />
+        <div class="field-hint">Example: ABCDE1234F</div>
+        <div class="field-error" *ngIf="c('pan').touched && c('pan').invalid">
+          <span *ngIf="c('pan').errors?.['required']">PAN is required.</span>
+          <span *ngIf="c('pan').errors?.['pattern']">PAN must be 5 letters, 4 digits, then 1 letter.</span>
+        </div>
+      </div>
+
+      <!-- Employment Type -->
+      <div class="form-field">
+        <label class="field-label" for="employmentType">
+          Employment Type (Salaried, Retired, Student, etc.) <span class="required">*</span>
+        </label>
+        <div class="select-wrapper">
+          <select id="employmentType" 
+                  class="field-select"
+                  formControlName="employmentType">
+            <option value="" disabled>Select employment type</option>
+            <option *ngFor="let e of employmentTypes" [value]="e">{{ e }}</option>
+          </select>
+          <span class="select-arrow">▼</span>
+        </div>
+        <div class="field-error" *ngIf="c('employmentType').touched && c('employmentType').invalid">
+          Employment type is required.
+        </div>
+      </div>
+
+      <!-- PIN Code -->
+      <div class="form-field">
+        <label class="field-label" for="pinCode">Current Residential PIN Code <span class="required">*</span></label>
+        <input id="pinCode" 
+               type="text" 
+               class="field-input"
+               inputmode="numeric" 
+               maxlength="6" 
+               placeholder="Enter 6-digit current residential PIN code" 
+               formControlName="pinCode" 
+               (input)="onPinInput($event)"/>
+        <div class="field-error" *ngIf="c('pinCode').touched && c('pinCode').invalid">
+          <span *ngIf="c('pinCode').errors?.['required']">PIN code is required.</span>
+          <span *ngIf="c('pinCode').errors?.['pattern']">PIN must be exactly 6 digits.</span>
+        </div>
+      </div>
+
+      <!-- Consent Checkboxes -->
+      <div class="form-field checkbox-field">
+        <label class="checkbox-label">
+          <input type="checkbox" class="checkbox-input" formControlName="acceptTerms" />
+          <span class="checkbox-text">
+            I have read, understood, and hearby accept the Product 
+            <a href="#" class="link-text" (click)="$event.preventDefault()">Terms and Conditions</a>. <span class="required">*</span>
+          </span>
+        </label>
+        <div class="field-error" *ngIf="c('acceptTerms').touched && c('acceptTerms').invalid">
+          You must accept the Terms and Conditions.
+        </div>
+      </div>
+
+      <div class="form-field checkbox-field">
+        <label class="checkbox-label">
+          <input type="checkbox" class="checkbox-input" formControlName="cibilConsent" />
+          <span class="checkbox-text">
+            I hereby consent to receiving my credit information offered by TransUnion CIBIL Limited (TU CIBIL) 
+            ("Product") through Bajaj Finance Limited (referred to as the "Agent"). <span class="required">*</span>
+          </span>
+        </label>
+        <div class="field-error" *ngIf="c('cibilConsent').touched && c('cibilConsent').invalid">
+          CIBIL consent is required.
+        </div>
+      </div>
+
+      <div class="form-field checkbox-field">
+        <label class="checkbox-label">
+          <input type="checkbox" class="checkbox-input" formControlName="marketingOptIn" />
+          <span class="checkbox-text">
+            I hereby expressly authorize BFL, its group companies, affiliates and/or business associates and 
+            their respective representatives to send me about its/their promotional communications regarding 
+            fixed deposit, loans, insurance and their respective products and/or services ("Products/Services") 
+            by telephone calls / SMSs / emails / WhatsApp / bitly/ Chatbots/ In-App Notifications or any other 
+            electronic modes. <span class="optional-text">(Optional)</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      
+      <button type="submit" class="submit-btn" [disabled]="form.invalid">
+        CONTINUE
+      </button>
+     
+    </form>
+    
+    </section>
+  </main>
+</div>

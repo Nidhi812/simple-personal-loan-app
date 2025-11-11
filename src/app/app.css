@@ -1,0 +1,52 @@
+/* Global layout with responsive container
+:root {
+  --primary: #0a3554;
+}
+
+html, body {
+  height: 100%;
+}
+body {
+  margin: 10;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+  background: #3d536a;
+}
+
+.topbar {
+  /* position: sticky; */
+  /* top: 0;
+  z-index: 10;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 16px;
+} */ 
+
+/* .topbar {
+  position: fixed; /* so it stays visible */
+  /* top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 16px;
+  cursor: move; /* shows drag cursor */
+/* }  */
+
+
+/* .content {
+  display: flex;
+  justify-content: center;
+  padding: 50px;
+}
+
+/* Responsive container for routed pages */
+/* .content > * {
+  width: 200%;
+  max-width: 480px;        /* laptop/tablet center alignment */
+/* } */
+/* @media (min-width: 768px) {
+  .content > * { max-width: 860px; }
+}
+@media (min-width: 1024px) {
+  .content > * { max-width: 1640px; }
+} */ 
