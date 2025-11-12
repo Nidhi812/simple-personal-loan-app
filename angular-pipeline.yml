@@ -1,65 +1,130 @@
 # Azure DevOps Pipeline - Simple Build and Test Example
 # This is for learning purposes
 
+#1- Define the trigger for the pipeline
 trigger:
   branches:
     include:
       - main
       - features/*
 
+#2- Define the pool to use for the pipeline
 pool:
-  vmImage: ubuntu-latest
+  vmImage: ubuntu-latest # Using the latest Ubuntu image
 
+#3- Define variables
 variables:
-  buildFolder: 'build'
+  node_version: '24.x'  # Node.js version variable
+  buildFolder: 'build'  # Build folder variable
+  artifactName: 'pipeline-$(Build.BuildId)' # Artifact name variable with Build ID for uniqueness
 
+#4- Define the stages of the pipeline
 stages:
+#5- Preparation Stage to setup Node and Angular CLI
+  - stage: Preparation
+    displayName: "Setup Tools"
+    #6- Jobs in Preparation Stage
+    jobs:
+      - job: InstallDependencies
+        displayName: "Install Node and Angular CLI"
+        #7- Steps in the job
+        steps:
+          # Task 1: Install Node.js
+          #8- Using NodeTool task to install Node.js
+          - task: NodeTool@0
+          #9- Inputs for NodeTool task
+            inputs:
+              versionSpec: '$(node_version)' # Use a stable Node.js version
+              #10- Display name for the task
+            displayName: 'Use Node.js 24.x'
+          # Task 2: Install Angular CLI globally
+          #11- Script step to install Angular CLI
+          - script: npm install -g @angular/cli
+          #12- Display name for the script step
+            displayName: 'Install Angular CLI'
+   #13- Build Stage to create build files         
   - stage: Build
+  #14- Display name for Build Stage
     displayName: "Build Stage"
+    #15- Jobs in Build Stage
     jobs:
       - job: CreateBuildFiles
+      #16- Display name for the job
         displayName: "Create Build Files"
+        #17- Steps in the job
         steps:
+        #18- Build step (simulated here with a script)
           - script: |
               echo "Building..."
               mkdir -p $(buildFolder)
               touch $(buildFolder)/somefile.txt
               echo "Build complete!"
               ls -la $(buildFolder)
+            #19- Display name for the build script step
             displayName: "Build Script"
-          
-          # Publish the build folder as an artifact
-          - task: PublishBuildArtifacts@1
-            inputs:
-              PathtoPublish: '$(buildFolder)'
-              ArtifactName: 'build-artifacts'
-              publishLocation: 'Container'
-            displayName: "Publish Build Artifacts"
 
-  - stage: Test
-    displayName: "Test Stage"
-    dependsOn: Build
-    condition: succeeded()
-    jobs:
-      - job: TestBuildFiles
-        displayName: "Test Build Files"
-        steps:
-          # Download the artifacts from Build stage
-          - task: DownloadBuildArtifacts@1
+          # Publish the build artifacts  
+          #20- PublishBuildArtifacts task
+          - task: PublishBuildArtifacts@1
+          #21- Inputs for PublishBuildArtifacts task
             inputs:
+            #22- Using the buildFolder variable
+              PathtoPublish: '$(buildFolder)'
+              #23- Using the artifactName variable
+              # ArtifactName: 'build-artifacts'
+              ArtifactName: '$(artifactName)' # <-- Using the variable here
+              #24- Publish location
+              publishLocation: 'Container'
+            #25- Display name for the publish task
+            displayName: "Publish Build Artifacts"
+  
+  #26- Test Stage to validate the build files
+  - stage: Test
+  #27- Display name for Test Stage
+    displayName: "Test Stage"
+    dependsOn: Build   #28- Ensure Test stage runs only if Build stage succeeds
+    #29- Jobs in Test Stage
+    condition: succeeded()
+    #30- Define the jobs for Test Stage
+    jobs:
+    #31- Job to test the build files
+      - job: TestBuildFiles
+      #32- Display name for the job
+        displayName: "Test Build Files"
+        #33- Steps in the job
+        steps:
+      
+          #34- DownloadBuildArtifacts task
+          - task: DownloadBuildArtifacts@1
+            #35- Inputs for DownloadBuildArtifacts task
+            inputs:
+              #36- Specify the build type and artifact name using the variable
               buildType: 'current'
               downloadType: 'single'
-              artifactName: 'build-artifacts'
+              #37- Using the artifactName variable
+              artifactName: '$(artifactName)' # <-- Using the variable here
+              # artifactName: 'build-artifacts'
+              #38- Specify the download path
               downloadPath: '$(System.ArtifactsDirectory)'
+            #39- Display name for the download task
             displayName: "Download Build Artifacts"
-          
+          #40- Diagnostic Step to list contents of the artifact directory
+          - script: |
+              echo "Listing contents of the downloaded artifact directory:"
+              ls -R $(System.ArtifactsDirectory)
+            #41- Display name for the diagnostic step
+            displayName: "Artifact Content Check"
+
+          # YOUR ORIGINAL TEST STEP (now runs after the diagnostic)
+          #42- Script step to test if the build file exists
           - script: |
               echo "Testing..."
-              if [ -f "$(System.ArtifactsDirectory)/build-artifacts/somefile.txt" ]; then
+              if [ -f "$(System.ArtifactsDirectory)/$(artifactName)/somefile.txt" ]; then
                 echo "✅ Test PASSED: File exists!"
                 exit 0
               else
-                echo "❌ Test FAILED: File not found!"
+                echo "❌ Test FAILED: File not found! Expected path: $(System.ArtifactsDirectory)/$(artifactName)/somefile.txt"
                 exit 1
               fi
+            #43- Display name for the test script step
             displayName: "Test File Exists"
