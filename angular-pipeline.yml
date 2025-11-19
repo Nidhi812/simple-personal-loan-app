@@ -22,7 +22,8 @@ variables:
 stages:
 #5- Preparation Stage to setup Node and Angular CLI
   - stage: Preparation
-    displayName: "Setup Tools"
+  # Display name for Preparation Stage
+    displayName: "Setup Tools Configuration"
     #6- Jobs in Preparation Stage
     jobs:
       - job: InstallDependencies
